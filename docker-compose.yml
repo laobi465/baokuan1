@@ -1,0 +1,126 @@
+name: trendpick
+
+x-common-env: &common-env
+  DATABASE_URL: postgresql://${POSTGRES_USER:-trendpick}:${POSTGRES_PASSWORD}@${POSTGRES_HOST:-postgres}:${POSTGRES_PORT:-5432}/${POSTGRES_DB:-trendpick}
+  POSTGRES_HOST: ${POSTGRES_HOST:-postgres}
+  POSTGRES_PORT: ${POSTGRES_PORT:-5432}
+  POSTGRES_DB: ${POSTGRES_DB:-trendpick}
+  POSTGRES_USER: ${POSTGRES_USER:-trendpick}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+  REDIS_URL: redis://${REDIS_HOST:-redis}:${REDIS_PORT:-6379}
+  JWT_SECRET: ${JWT_SECRET}
+  GITHUB_REPO: ${GITHUB_REPO:-}
+  GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+  APP_VERSION: ${TAG:-latest}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-trendpick}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-trendpick}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-trendpick} -d ${POSTGRES_DB:-trendpick}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [trendpick]
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+    networks: [trendpick]
+
+  server:
+    image: ${IMAGE_PREFIX}/server:${TAG:-latest}
+    restart: unless-stopped
+    environment:
+      <<: *common-env
+      ROLE: api
+      RUN_MIGRATIONS: "1"
+      APP_DIR: ${APP_DIR:-/opt/trendpick}
+      UPDATE_STATUS_FILE: /data/update-status.json
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${APP_DIR:-.}:/opt/trendpick
+      - update_status:/data
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_started }
+    ports:
+      - "127.0.0.1:4000:4000"
+    networks: [trendpick]
+
+  worker:
+    image: ${IMAGE_PREFIX}/server:${TAG:-latest}
+    restart: unless-stopped
+    environment:
+      <<: *common-env
+      ROLE: worker
+      RUN_MIGRATIONS: "0"
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_started }
+    networks: [trendpick]
+
+  web:
+    image: ${IMAGE_PREFIX}/web:${TAG:-latest}
+    restart: unless-stopped
+    environment:
+      API_INTERNAL_URL: http://server:4000
+      API_PROXY_URL: http://server:4000
+      SITE_URL: ${SITE_URL:-http://localhost:3000}
+    depends_on: [server]
+    ports:
+      - "3000:3000"
+    networks: [trendpick]
+
+  admin:
+    image: ${IMAGE_PREFIX}/admin:${TAG:-latest}
+    restart: unless-stopped
+    depends_on: [server]
+    ports:
+      - "3001:80"
+    networks: [trendpick]
+
+  updater:
+    image: ${IMAGE_PREFIX}/server:${TAG:-latest}
+    profiles: ["update"]
+    environment:
+      <<: *common-env
+      ROLE: updater
+      APP_DIR: ${APP_DIR:-/opt/trendpick}
+      UPDATE_STATUS_FILE: /data/update-status.json
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${APP_DIR:-.}:/opt/trendpick
+      - update_status:/data
+    networks: [trendpick]
+
+  # 首次安装引导：建表 + 种子（跑完退出）
+  installer:
+    image: ${IMAGE_PREFIX}/server:${TAG:-latest}
+    profiles: ["install"]
+    environment:
+      <<: *common-env
+      ROLE: api
+      RUN_MIGRATIONS: "1"
+      ADMIN_INITIAL_PASSWORD: ${ADMIN_INITIAL_PASSWORD:-admin123}
+    depends_on:
+      postgres: { condition: service_healthy }
+    networks: [trendpick]
+    entrypoint: ["sh", "-c", "cd /app/apps/server && npx prisma migrate deploy && node dist/bootstrap.js && echo '[installer] done'"]
+
+volumes:
+  postgres_data:
+  redis_data:
+  update_status:
+
+networks:
+  trendpick:
