@@ -1,0 +1,33 @@
+{
+  "status_code": 0,
+  "data": {
+    "list": [
+      {
+        "product_id": "7291234567890123456",
+        "product_name": "Mini Portable Blender",
+        "sales_price": 29.99,
+        "image_url": "https://example.com/img1.jpg",
+        "category_name": "Kitchen Appliances",
+        "purchase_link": "https://www.tiktok.com/shop/product/7291234567890123456",
+        "gross_sales_growth_rate": 312.5,
+        "impression": 4500000,
+        "ctr": 4.2,
+        "conversion_rate": 2.8,
+        "ad_count": 1200
+      },
+      {
+        "product_id": "7298765432109876543",
+        "product_name": "LED Strip Lights 5M",
+        "sales_price": 12.5,
+        "image_url": "https://example.com/img2.jpg",
+        "category_name": "Home & Garden",
+        "purchase_link": "https://www.tiktok.com/shop/product/7298765432109876543",
+        "gross_sales_growth_rate": 87.0,
+        "impression": 2100000,
+        "ctr": 3.1,
+        "conversion_rate": 1.9,
+        "ad_count": 640
+      }
+    ]
+  }
+}
