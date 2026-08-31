@@ -3,7 +3,11 @@ packages:
   - packages/*
 
 allowBuilds:
-  esbuild: set this to true or false
+  '@nestjs/core': set this to true or false
+  '@prisma/client': set this to true or false
+  '@prisma/engines': set this to true or false
+  msgpackr-extract: set this to true or false
+  prisma: set this to true or false
 
 onlyBuiltDependencies:
   - esbuild
@@ -12,5 +16,7 @@ onlyBuiltDependencies:
   - '@prisma/client'
   - sharp
   - worker
-  - redis-memory-server
   - bcrypt
+  - '@nestjs/core'
+  - msgpackr-extract
+  - redis-memory-server
