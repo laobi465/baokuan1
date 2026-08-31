@@ -1,0 +1,45 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+  packages: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.21.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Set version
+        run: echo "VERSION=${GITHUB_REF_NAME}" >> $GITHUB_ENV
+      - name: Build & push images
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+          REG=ghcr.io/${{ github.repository_owner }}/trendpick
+          docker build -t $REG-server:${{ env.VERSION }} -t $REG-server:latest -f apps/server/Dockerfile .
+          docker build -t $REG-web:${{ env.VERSION }} -t $REG-web:latest -f apps/web/Dockerfile .
+          docker build -t $REG-admin:${{ env.VERSION }} -t $REG-admin:latest -f apps/admin/Dockerfile .
+          docker push $REG-server:${{ env.VERSION }}
+          docker push $REG-server:latest
+          docker push $REG-web:${{ env.VERSION }}
+          docker push $REG-web:latest
+          docker push $REG-admin:${{ env.VERSION }}
+          docker push $REG-admin:latest
+      - name: Create GitHub Release
+        run: |
+          NOTES=$(awk "/## ${{ env.VERSION }}/{flag=1;next}/^## /{flag=0}flag" CHANGELOG.md || true)
+          if [ -z "$NOTES" ]; then NOTES="See commits."; fi
+          printf '%s' "$NOTES" > /tmp/release-notes.md
+          gh release create "${{ env.VERSION }}" --title "TrendPick ${{ env.VERSION }}" --notes-file /tmp/release-notes.md
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
