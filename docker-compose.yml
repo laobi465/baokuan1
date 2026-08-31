@@ -78,7 +78,7 @@ services:
       SITE_URL: ${SITE_URL:-http://localhost:3000}
     depends_on: [server]
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     networks: [trendpick]
 
   admin:
@@ -86,7 +86,7 @@ services:
     restart: unless-stopped
     depends_on: [server]
     ports:
-      - "3001:80"
+      - "127.0.0.1:3001:80"
     networks: [trendpick]
 
   updater:
