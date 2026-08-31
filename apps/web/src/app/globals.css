@@ -1,0 +1,30 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #FAFAF9;
+  --foreground: #18181B;
+  --primary: #18181B;
+  --primary-foreground: #FAFAF9;
+  --muted: #F4F4F5;
+  --muted-foreground: #71717A;
+  --border: #E4E4E7;
+  --accent: #059669;
+  --accent-strong: #047857;
+  --accent-soft: #ECFDF5;
+  --destructive: #DC2626;
+  --warning: #D97706;
+}
+
+body { background: var(--background); color: var(--foreground); font-feature-settings: 'tnum'; }
+
+:root {
+  --font-sans: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+}
+
+/* 实时替换反馈：新入榜 150ms 淡入 + 单次亮度脉冲 */
+@keyframes tp-enter { from { opacity: 0; } to { opacity: 1; } }
+@keyframes tp-pulse { 0% { filter: brightness(1); } 40% { filter: brightness(1.06); } 100% { filter: brightness(1); } }
+.tp-enter { animation: tp-enter 150ms ease-out, tp-pulse 600ms ease-out; }

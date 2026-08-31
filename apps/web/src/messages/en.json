@@ -1,0 +1,21 @@
+{
+  "nav": { "login": "Log in", "signup": "Sign up", "favorites": "Favorites", "account": "Account", "logout": "Log out", "language": "Language" },
+  "home": {
+    "title": "Trending Products",
+    "dataAsOf": "Data as of {time}",
+    "sourceDelayed": "{platform} source delayed, showing last synced data",
+    "risers": "Top risers (24h)",
+    "empty": "First sync in progress",
+    "emptyHint": "New products appear within 15 minutes of installation",
+    "loadMore": "Load more",
+    "failed": "Failed to load",
+    "retry": "Retry"
+  },
+  "product": { "new": "NEW", "score": "score", "viewSource": "View source", "related": "Related products", "history": "Rank & score history" },
+  "filter": { "platform": "Platform", "country": "Country", "category": "Category", "window": "Time window", "all": "All", "filters": "Filters" },
+  "auth": { "login": "Log in", "register": "Create account", "email": "Email", "password": "Password", "invalid": "Invalid credentials", "taken": "Email already registered", "noAccount": "No account yet?", "hasAccount": "Already have an account?", "changePassword": "Change password", "currentPassword": "Current password", "newPassword": "New password", "changed": "Password updated" },
+  "fav": { "title": "My favorites", "empty": "No favorites yet", "emptyHint": "Tap the star on any product to save it here", "loginRequired": "Log in to save favorites", "save": "Save favorites" },
+  "footer": { "privacy": "Privacy", "terms": "Terms", "sitemap": "Sitemap" },
+  "legal": { "privacyTitle": "Privacy Policy", "termsTitle": "Terms of Service" },
+  "notFound": { "title": "Page not found", "back": "Back to home" }
+}

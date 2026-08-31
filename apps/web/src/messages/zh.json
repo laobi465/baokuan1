@@ -1,0 +1,21 @@
+{
+  "nav": { "login": "登录", "signup": "注册", "favorites": "收藏", "account": "账号", "logout": "退出", "language": "语言" },
+  "home": {
+    "title": "爆款商品榜",
+    "dataAsOf": "数据更新于 {time}",
+    "sourceDelayed": "{platform} 数据源延迟，展示最近同步数据",
+    "risers": "飙升榜（24h）",
+    "empty": "首次同步进行中",
+    "emptyHint": "安装后 15 分钟内将出现新商品",
+    "loadMore": "加载更多",
+    "failed": "加载失败",
+    "retry": "重试"
+  },
+  "product": { "new": "NEW", "score": "热度分", "viewSource": "查看来源", "related": "相关商品", "history": "排名与热度历史" },
+  "filter": { "platform": "平台", "country": "国家", "category": "类目", "window": "时间窗", "all": "全部", "filters": "筛选" },
+  "auth": { "login": "登录", "register": "创建账号", "email": "邮箱", "password": "密码", "invalid": "邮箱或密码错误", "taken": "该邮箱已注册", "noAccount": "还没有账号？", "hasAccount": "已有账号？", "changePassword": "修改密码", "currentPassword": "当前密码", "newPassword": "新密码", "changed": "密码已更新" },
+  "fav": { "title": "我的收藏", "empty": "暂无收藏", "emptyHint": "点击任意商品卡片上的星标即可收藏", "loginRequired": "登录后即可收藏商品", "save": "收藏商品" },
+  "footer": { "privacy": "隐私政策", "terms": "服务条款", "sitemap": "站点地图" },
+  "legal": { "privacyTitle": "隐私政策", "termsTitle": "服务条款" },
+  "notFound": { "title": "页面不存在", "back": "返回首页" }
+}
