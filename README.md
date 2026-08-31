@@ -31,7 +31,7 @@
 ### 方式一：一键安装（推荐）
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/OWNER/trendpick/main/install.sh | bash -s -- --domain your-domain.com
+curl -fsSL https://raw.githubusercontent.com/laobi465/baokuan1/main/install.sh | bash -s -- --domain your-domain.com
 ```
 
 脚本自动安装 Docker / Compose、生成随机密钥、建库建表、启动全家桶。首次数据约 15 分钟内出现。
@@ -41,7 +41,7 @@ curl -fsSL https://raw.githubusercontent.com/OWNER/trendpick/main/install.sh | b
 ### 方式二：手动 Docker Compose
 
 ```bash
-git clone https://github.com/OWNER/trendpick.git
+git clone https://github.com/laobi465/baokuan1.git
 cd trendpick
 cp .env.example .env      # 修改 POSTGRES_PASSWORD / JWT_SECRET / IMAGE_PREFIX
 docker compose --profile install run --rm installer

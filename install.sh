@@ -1,6 +1,6 @@
 #!/bin/sh
 # TrendPick one-click installer
-# Usage: curl -fsSL https://raw.githubusercontent.com/OWNER/trendpick/main/install.sh | bash -s -- --domain example.com [--dir /opt/trendpick] [--prefix ghcr.io/owner/trendpick] [--cn]
+# Usage: curl -fsSL https://raw.githubusercontent.com/laobi465/baokuan1/main/install.sh | bash -s -- --domain example.com [--dir /opt/trendpick] [--prefix ghcr.io/laobi465/baokuan1] [--cn]
 set -eu
 
 DOMAIN=""
@@ -24,7 +24,7 @@ if [ -z "$DOMAIN" ]; then
 fi
 
 GH_RAW="https://raw.githubusercontent.com"
-COMPOSE_URL="${GH_RAW}/yourname/trendpick/main/docker-compose.yml"
+COMPOSE_URL="${GH_RAW}/laobi465/baokuan1/main/docker-compose.yml"
 
 echo "==> TrendPick installer"
 echo "    domain : $DOMAIN"
@@ -73,7 +73,7 @@ else
   }
   POSTGRES_PASSWORD="$(gen)"
   JWT_SECRET="$(gen)"
-  [ -n "$PREFIX" ] || PREFIX="ghcr.io/yourname/trendpick"
+  [ -n "$PREFIX" ] || PREFIX="ghcr.io/laobi465/baokuan1"
   cat > "$ENV_FILE" <<EOF
 TAG=latest
 IMAGE_PREFIX=$PREFIX
@@ -87,7 +87,7 @@ REDIS_HOST=redis
 REDIS_PORT=6379
 JWT_SECRET=$JWT_SECRET
 ADMIN_INITIAL_PASSWORD=admin123
-GITHUB_REPO=yourname/trendpick
+GITHUB_REPO=laobi465/baokuan1
 GITHUB_TOKEN=
 APP_DIR=$DIR
 UPDATE_STATUS_FILE=/data/update-status.json
@@ -100,7 +100,7 @@ fi
 # 4. download compose
 echo "==> downloading docker-compose.yml"
 if [ "$CN" = "1" ]; then
-  curl -fsSL "${GH_RAW}/yourname/trendpick/main/docker-compose.yml" -o "$DIR/docker-compose.yml" \
+  curl -fsSL "${GH_RAW}/laobi465/baokuan1/main/docker-compose.yml" -o "$DIR/docker-compose.yml" \
     || curl -fsSL "https://ghproxy.com/${COMPOSE_URL}" -o "$DIR/docker-compose.yml"
 else
   curl -fsSL "$COMPOSE_URL" -o "$DIR/docker-compose.yml"

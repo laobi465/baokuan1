@@ -3645,7 +3645,7 @@ server {
 # 镜像版本（在线更新系统会改写此值）
 TAG=latest
 # 镜像仓库前缀（开源用户改为自己的 GHCR fork；Actions 注入 ghcr.io/<owner>）
-IMAGE_PREFIX=ghcr.io/yourname/trendpick
+IMAGE_PREFIX=ghcr.io/laobi465/baokuan1
 
 # 站点（后台"设置"里可再改，此处为首启默认）
 SITE_URL=http://localhost:3000
@@ -3666,7 +3666,7 @@ JWT_SECRET=change-me-random-32-chars
 ADMIN_INITIAL_PASSWORD=admin123
 
 # GitHub 在线更新（可选：私有仓库 token 提升速率限制）
-GITHUB_REPO=yourname/trendpick
+GITHUB_REPO=laobi465/baokuan1
 GITHUB_TOKEN=
 
 # 更新器
@@ -3811,7 +3811,7 @@ networks:
 
 **Files:** Create `install.sh`
 
-- [ ] **Step 1:** 用法：`curl -fsSL https://raw.githubusercontent.com/OWNER/trendpick/main/install.sh | bash -s -- --domain example.com [--dir /opt/trendpick] [--prefix ghcr.io/owner/trendpick] [--cn]`
+- [ ] **Step 1:** 用法：`curl -fsSL https://raw.githubusercontent.com/laobi465/baokuan1/main/install.sh | bash -s -- --domain example.com [--dir /opt/trendpick] [--prefix ghcr.io/laobi465/baokuan1] [--cn]`
 
 脚本要点（全部 POSIX sh，兼容 Ubuntu/Debian/CentOS/AlmaLinux/Rocky/宝塔）：
 1. `set -eu`；探测 docker：无则 `curl -fsSL https://get.docker.com | sh`（--cn 时走 aliyun 镜像源安装器 + registry mirror 写 daemon.json）

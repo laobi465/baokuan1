@@ -12,7 +12,7 @@
 通过宝塔"终端"（或任意 SSH 工具）执行：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/OWNER/trendpick/main/install.sh | bash -s -- --domain 你的域名.com
+curl -fsSL https://raw.githubusercontent.com/laobi465/baokuan1/main/install.sh | bash -s -- --domain 你的域名.com
 ```
 
 - 国内服务器追加 `--cn`
