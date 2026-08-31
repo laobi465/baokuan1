@@ -1,0 +1,16 @@
+packages:
+  - apps/*
+  - packages/*
+
+allowBuilds:
+  esbuild: set this to true or false
+
+onlyBuiltDependencies:
+  - esbuild
+  - prisma
+  - '@prisma/engines'
+  - '@prisma/client'
+  - sharp
+  - worker
+  - redis-memory-server
+  - bcrypt
