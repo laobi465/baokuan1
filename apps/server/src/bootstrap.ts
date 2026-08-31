@@ -1,0 +1,15 @@
+import { PrismaClient } from '@prisma/client'
+import { seed } from './seed'
+
+const prisma = new PrismaClient()
+seed(prisma)
+  .then(() => prisma.$disconnect())
+  .then(() => {
+    console.log('[bootstrap] done')
+    process.exit(0)
+  })
+  .catch(async (e) => {
+    console.error(e)
+    await prisma.$disconnect()
+    process.exit(1)
+  })

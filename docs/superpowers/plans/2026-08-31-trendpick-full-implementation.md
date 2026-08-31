@@ -2,11 +2,11 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** 构建可运行的生产级海外爆款选品平台（Next.js 前台 + Vite 超管后台 + NestJS API/Worker + MySQL5.7 + Redis），含 Docker 部署与一键安装。
+**Goal:** 构建可运行的生产级海外爆款选品平台（Next.js 前台 + Vite 超管后台 + NestJS API/Worker + PostgreSQL 16 + Redis），含 Docker 部署与一键安装。
 
 **Architecture:** pnpm + Turborepo monorepo（apps/web、apps/admin、apps/server、packages/shared）。同一 server 镜像四角色（api/worker/all/updater，env ROLE 切换）；BullMQ 分钟级调度抓取 TikTok/Amazon 公开榜单，熔断降级；后台在线更新走 docker.sock + 独立 updater 容器，失败自动回滚。
 
-**Tech Stack:** TS、React、Next.js 14(App Router/ISR/next-intl)、Vite、NestJS 10、Prisma 5、BullMQ 5、MySQL 5.7、Redis 7、Tailwind CSS、自建 shadcn 风格组件、Vitest、Docker/GHCR、GitHub Actions。
+**Tech Stack:** TS、React、Next.js 14(App Router/ISR/next-intl)、Vite、NestJS 10、Prisma 5、BullMQ 5、PostgreSQL 16、Redis 7、Tailwind CSS、自建 shadcn 风格组件、Vitest、Docker/GHCR、GitHub Actions。
 
 **设计文档：** `docs/specs/2026-08-31-trendpick-design.md`、`docs/specs/2026-08-31-trendpick-page-design.md`（本计划实现其 P0+P1 全部范围）
 
@@ -15,7 +15,7 @@
 ## 全局约定
 
 - 工作目录：repo root（git 仓库根）；git 提交统一 `git -c user.name="admin" -c user.email="admin@local" commit`
-- 端口：web=3000，admin=3001，server api=4000，MySQL=3306，Redis=6379
+- 端口：web=3000，admin=3001，server api=4000，PostgreSQL=5432，Redis=6379
 - Node 20 / pnpm 8；测试 Vitest；每个 Task 结束必须编译/测试通过并 commit
 - UI 硬约束：无 emoji、无卡片左侧蓝描边、radius=6px、无深紫、仅浅色、响应式
 - API：公开 `/api/*`；超管 `/api/admin/*`（AdminGuard，首登强制改密）；用户 `/api/auth|favorites|filters`
@@ -377,7 +377,7 @@ export default defineConfig({
 ```
 ROLE=api
 PORT=4000
-DATABASE_URL=mysql://root:CHANGE_ME@localhost:3306/trendpick
+DATABASE_URL=postgresql://trendpick:CHANGE_ME@localhost:5432/trendpick
 REDIS_URL=redis://localhost:6379
 JWT_SECRET=CHANGE_ME_AT_LEAST_16_CHARS
 APP_VERSION=1.0.0
@@ -395,7 +395,7 @@ generator client {
 }
 
 datasource db {
-  provider = "mysql"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -425,7 +425,7 @@ model Product {
   slug        String            @unique
   title       String
   url         String
-  imageUrl    String            @db.Text
+  imageUrl    String
   price       Float?
   currency    String?
   country     String
@@ -485,7 +485,7 @@ model SourceConfig {
   enabled     Boolean  @default(true)
   intervalMin Int      @default(15)
   countries   String   @default("US")
-  categories  String   @default("") @db.Text
+  categories  String   @default("")
   updatedAt   DateTime @updatedAt
 }
 
@@ -495,7 +495,7 @@ model SourceHealth {
   consecutiveFailures Int      @default(0)
   lastSuccessAt      DateTime?
   lastFailureAt      DateTime?
-  lastError          String?   @db.Text
+  lastError          String?
   lastRunAt          DateTime?
   updatedAt          DateTime  @updatedAt
 }
@@ -511,7 +511,7 @@ model UpdateLog {
   fromVersion String
   toVersion   String
   status      String    @default("running")
-  log         String?   @db.Text
+  log         String?
   startedAt   DateTime  @default(now())
   finishedAt  DateTime?
 }
@@ -2640,7 +2640,7 @@ async function main() {
     const stamp = new Date().toISOString().replace(/[:T]/g, '-').slice(0, 19)
     sh(`mkdir -p ${APP_DIR}/backups`)
     sh(
-      `docker compose exec -T mysql sh -c 'exec mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" trendpick' > ${APP_DIR}/backups/pre-update-${stamp}.sql`,
+      `docker compose exec -T postgres sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB"' > ${APP_DIR}/backups/pre-update-${stamp}.sql`,
     )
 
     writeEnvTag(TO_VERSION)
@@ -3650,13 +3650,12 @@ IMAGE_PREFIX=ghcr.io/yourname/trendpick
 # 站点（后台"设置"里可再改，此处为首启默认）
 SITE_URL=http://localhost:3000
 
-# MySQL
-MYSQL_HOST=mysql
-MYSQL_PORT=3306
-MYSQL_DATABASE=trendpick
-MYSQL_USER=trendpick
-MYSQL_PASSWORD=change-me-strong
-MYSQL_ROOT_PASSWORD=change-me-root
+# PostgreSQL
+POSTGRES_HOST=postgres
+POSTGRES_PORT=5432
+POSTGRES_DB=trendpick
+POSTGRES_USER=trendpick
+POSTGRES_PASSWORD=change-me-strong
 
 # Redis
 REDIS_HOST=redis
@@ -3685,12 +3684,12 @@ API_PROXY_URL=http://server:4000
 name: trendpick
 
 x-common-env: &common-env
-  MYSQL_HOST: ${MYSQL_HOST:-mysql}
-  MYSQL_PORT: ${MYSQL_PORT:-3306}
-  MYSQL_DATABASE: ${MYSQL_DATABASE:-trendpick}
-  MYSQL_USER: ${MYSQL_USER:-trendpick}
-  MYSQL_PASSWORD: ${MYSQL_PASSWORD}
-  MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+  DATABASE_URL: postgresql://${POSTGRES_USER:-trendpick}:${POSTGRES_PASSWORD}@${POSTGRES_HOST:-postgres}:${POSTGRES_PORT:-5432}/${POSTGRES_DB:-trendpick}
+  POSTGRES_HOST: ${POSTGRES_HOST:-postgres}
+  POSTGRES_PORT: ${POSTGRES_PORT:-5432}
+  POSTGRES_DB: ${POSTGRES_DB:-trendpick}
+  POSTGRES_USER: ${POSTGRES_USER:-trendpick}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
   REDIS_HOST: ${REDIS_HOST:-redis}
   REDIS_PORT: ${REDIS_PORT:-6379}
   JWT_SECRET: ${JWT_SECRET}
@@ -3699,19 +3698,17 @@ x-common-env: &common-env
   APP_VERSION: ${TAG:-latest}
 
 services:
-  mysql:
-    image: mysql:5.7
+  postgres:
+    image: postgres:16-alpine
     restart: unless-stopped
-    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
-      MYSQL_DATABASE: ${MYSQL_DATABASE:-trendpick}
-      MYSQL_USER: ${MYSQL_USER:-trendpick}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      POSTGRES_USER: ${POSTGRES_USER:-trendpick}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-trendpick}
     volumes:
-      - mysql_data:/var/lib/mysql
+      - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MYSQL_ROOT_PASSWORD}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-trendpick} -d ${POSTGRES_DB:-trendpick}"]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -3732,7 +3729,7 @@ services:
       ROLE: api
       RUN_MIGRATIONS: "1"
     depends_on:
-      mysql: { condition: service_healthy }
+      postgres: { condition: service_healthy }
       redis: { condition: service_started }
     ports:
       - "127.0.0.1:4000:4000"
@@ -3746,7 +3743,7 @@ services:
       ROLE: worker
       RUN_MIGRATIONS: "0"
     depends_on:
-      mysql: { condition: service_healthy }
+      postgres: { condition: service_healthy }
       redis: { condition: service_started }
     networks: [trendpick]
 
@@ -3794,12 +3791,12 @@ services:
       RUN_MIGRATIONS: "1"
       BOOTSTRAP_ADMIN_PASSWORD: ${ADMIN_INITIAL_PASSWORD:-admin123}
     depends_on:
-      mysql: { condition: service_healthy }
+      postgres: { condition: service_healthy }
     networks: [trendpick]
     entrypoint: ["sh", "-c", "cd /app/apps/server && npx prisma migrate deploy && node dist/bootstrap.js && echo '[installer] done'"]
 
 volumes:
-  mysql_data:
+  postgres_data:
   redis_data:
   update_status:
 
@@ -3819,10 +3816,10 @@ networks:
 脚本要点（全部 POSIX sh，兼容 Ubuntu/Debian/CentOS/AlmaLinux/Rocky/宝塔）：
 1. `set -eu`；探测 docker：无则 `curl -fsSL https://get.docker.com | sh`（--cn 时走 aliyun 镜像源安装器 + registry mirror 写 daemon.json）
 2. 探测 docker compose（`docker compose version` 失败则装 `docker-compose-plugin` 或 pip docker-compose）
-3. `mkdir -p $DIR`；已存在 `.env` 则保留（升级安装），否则生成：随机 `MYSQL_PASSWORD`/`MYSQL_ROOT_PASSWORD`/`JWT_SECRET`（`openssl rand` 回退 `head -c /dev/urandom | md5sum`），写 `.env`（含 TAG=latest、IMAGE_PREFIX、SITE_URL=https://$domain）
+3. `mkdir -p $DIR`；已存在 `.env` 则保留（升级安装），否则生成：随机 `POSTGRES_PASSWORD`/`JWT_SECRET`（`openssl rand` 回退 `head -c /dev/urandom | md5sum`），写 `.env`（含 TAG=latest、IMAGE_PREFIX、SITE_URL=https://$domain）
 4. 下载 `docker-compose.yml`（从 raw.githubusercontent，--cn 时用 ghproxy 前缀）
 5. `docker compose --profile install run --rm installer`（建表 + 种 admin）
-6. `docker compose up -d mysql redis server worker web admin`
+6. `docker compose up -d postgres redis server worker web admin`
 7. 轮询 `curl -sf http://127.0.0.1:4000/api/health` 最多 120s
 8. 输出摘要（站点 URL、后台 URL、admin 用户名、初始密码、`.env` 位置、常用命令：logs/upgrade/uninstall）；提示"请在后台设置中绑定域名并尽快修改初始密码"
 - [ ] **Step 2: 自测**：本地 `sh -n install.sh` 语法检查 + 在有 Docker 的环境跑通一次（无 Docker 环境交付 Actions/用户验证）
@@ -3900,7 +3897,7 @@ jobs:
 
 **Files:** Create `README.md`、`CHANGELOG.md`、`docs/deploy-baota.md`、`apps/server/VERSION`（内容 `v1.0.0`）
 
-- [ ] **Step 1: README.md** 章节：项目简介（海外爆款选品平台：TikTok/Amazon 榜单实时聚合、热度评分、筛选收藏）/ 功能列表 / 技术栈表 / 快速开始（一键命令 + 手动 docker compose 两条路径）/ 环境变量表（从 .env.example 提炼）/ 在线更新说明（后台 → 在线更新）/ 常见问题（首启 15 分钟出数据、MySQL5.7 要求、防火墙端口 3000/3001、如何绑定域名→反代示例）/ 宝塔部署指引链接 docs/deploy-baota.md / License。无 emoji，用文本标记。
+- [ ] **Step 1: README.md** 章节：项目简介（海外爆款选品平台：TikTok/Amazon 榜单实时聚合、热度评分、筛选收藏）/ 功能列表 / 技术栈表 / 快速开始（一键命令 + 手动 docker compose 两条路径）/ 环境变量表（从 .env.example 提炼）/ 在线更新说明（后台 → 在线更新）/ 常见问题（首启 15 分钟出数据、PostgreSQL 16 要求、防火墙端口 3000/3001、如何绑定域名→反代示例）/ 宝塔部署指引链接 docs/deploy-baota.md / License。无 emoji，用文本标记。
 - [ ] **Step 2: CHANGELOG.md** 首条 `## v1.0.0`（init 段落列出全部首版能力）。
 - [ ] **Step 3: docs/deploy-baota.md**：宝塔面板 Docker 部署教程——前提（面板 ≥7.x 安装 Docker 管理器）/ 步骤 1 SSH 跑 install.sh / 步骤 2 宝塔"网站"→添加站点（域名）/ 步骤 3 反向代理到 127.0.0.1:3000（后台 3001，建议限定 IP 或加 BasicAuth）/ 步骤 4 SSL（Let's Encrypt 一键）/ 步骤 5 登录后台改密与站点设置 / 升级（后台在线更新 或 重跑 install.sh）/ 常见问题（compose 权限、镜像拉取慢 → 配置镜像加速）。
 - [ ] **Step 4: 终验**

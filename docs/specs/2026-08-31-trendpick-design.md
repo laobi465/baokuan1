@@ -19,10 +19,10 @@
 | 前台 | Next.js 14（App Router，SSR/ISR，海外 SEO 硬要求） |
 | 超管后台 | Vite + React SPA（shadcn/ui，无 SEO 需求） |
 | 后端 | NestJS（REST API + Worker 抓取角色，同一镜像） |
-| ORM | Prisma（MySQL 5.7 兼容模式） |
+| ORM | Prisma（PostgreSQL 16） |
 | 队列/调度 | BullMQ + Redis 7 |
 | 组件库 | shadcn/ui（web/admin 共用） |
-| 数据库 | MySQL 5.7（容器固定镜像版本） |
+| 数据库 | PostgreSQL 16（容器固定镜像版本） |
 | 缓存/队列 | Redis 7 |
 | 包管理 | pnpm + Turborepo monorepo |
 | 数据源 | 平台官方免费公开榜单（零费用、无需 API Key） |
@@ -47,7 +47,7 @@
         ▼                     │              / Amazon 榜单）
    访客/注册用户 ←── JWT ──────┘                  │
                                           ┌────┬┴────┐
-                                       MySQL 5.7  Redis 7
+                                       PostgreSQL 16  Redis 7
                                        (数据)   (队列/缓存)
 ```
 
@@ -139,7 +139,7 @@ curl -fsSL https://raw.githubusercontent.com/{owner}/trendpick/main/deploy/insta
 **兼容性与稳定性设计：**
 - 无 Docker → 自动走 get.docker.com 官方脚本安装
 - 自动适配 `docker compose` v2 / `docker-compose` v1
-- MySQL/Redis/JWT 等密钥全部自动生成强随机值写入 `.env`
+- PostgreSQL/Redis/JWT 等密钥全部自动生成强随机值写入 `.env`
 - 初始超管固定 admin/admin123
 - 幂等可重跑：数据卷永不删除，重复执行视为升级场景
 - GHCR 拉取失败 → 提示镜像加速备选（照顾国内服务器）
@@ -178,7 +178,7 @@ GitHub Actions：打 tag → 构建多架构镜像（amd64/arm64）→ 推 GHCR�
 | 风险 | 对策 |
 |---|---|
 | 免费公开源接口变动/反爬 | 插件化数据源、限速+熔断、后台健康告警、单源失效不影响全站 |
-| MySQL 5.7 EOL | 容器固定 5.7 镜像；Prisma 兼容；schema 避免 8.0 专有特性 |
+| PostgreSQL 大版本升级 | 固定 postgres:16 镜像；升级走在线更新（更新前 pg_dump 备份 + 失败自动回滚旧镜像） |
 | 在线更新失败 | 更新前自动备份数据库；失败自动回滚旧镜像 tag |
 | 小内存机器 OOM | `--lite` 单容器模式；构建产物镜像化，服务器零构建 |
 | 开源部署后默认口令被扫 | admin/admin123 仅初始值，首次登录强制修改 |

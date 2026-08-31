@@ -49,7 +49,7 @@ async function main() {
     const stamp = new Date().toISOString().replace(/[:T]/g, '-').slice(0, 19)
     sh(`mkdir -p ${APP_DIR}/backups`)
     sh(
-      `docker compose exec -T mysql sh -c 'exec mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" trendpick' > ${APP_DIR}/backups/pre-update-${stamp}.sql`,
+      `docker compose exec -T postgres sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB"' > ${APP_DIR}/backups/pre-update-${stamp}.sql`,
     )
 
     writeEnvTag(TO_VERSION)

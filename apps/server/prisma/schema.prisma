@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "mysql"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -32,8 +32,8 @@ model Product {
   externalId  String
   slug        String            @unique
   title       String
-  url         String            @db.Text
-  imageUrl    String            @db.Text
+  url         String
+  imageUrl    String
   price       Float?
   currency    String?
   country     String
@@ -55,13 +55,13 @@ model Product {
 }
 
 model ProductSnapshot {
-  id        Int      @id @default(autoincrement())
-  productId Int
-  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
-  sourceId  String
-  rank      Int
-  growthPct Float?
-  metrics   Json
+  id         Int      @id @default(autoincrement())
+  productId  Int
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  sourceId   String
+  rank       Int
+  growthPct  Float?
+  metrics    Json
   capturedAt DateTime @default(now())
 
   @@index([capturedAt])
@@ -94,7 +94,7 @@ model SourceConfig {
   enabled     Boolean  @default(true)
   intervalMin Int      @default(15)
   countries   String   @default("US")
-  categories  String   @default("") @db.Text
+  categories  String   @default("")
   updatedAt   DateTime @updatedAt
 }
 
@@ -104,7 +104,7 @@ model SourceHealth {
   consecutiveFailures Int       @default(0)
   lastSuccessAt       DateTime?
   lastFailureAt       DateTime?
-  lastError           String?   @db.Text
+  lastError           String?
   lastRunAt           DateTime?
   updatedAt           DateTime  @updatedAt
 }
@@ -120,7 +120,7 @@ model UpdateLog {
   fromVersion String
   toVersion   String
   status      String    @default("running")
-  log         String?   @db.Text
+  log         String?
   startedAt   DateTime  @default(now())
   finishedAt  DateTime?
 }
